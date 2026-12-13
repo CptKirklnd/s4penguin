@@ -1,0 +1,6 @@
+.venv/
+Sims4Tools/
+__pycache__/
+
+*.pyc
+*.pyo
