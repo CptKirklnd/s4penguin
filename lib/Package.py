@@ -1,4 +1,5 @@
 import struct
+import zlib
 
 from _io import BufferedReader
 from pathlib import Path
@@ -162,7 +163,7 @@ class Package:
             ))
 
     def get_resource(self, entry: PackageIndexEntry) -> bytes:
-        # Finds one index entry, and returns uncompressed bytes.
+        # Finds one index entry, and returns its uncompressed bytes.
         self._stream.seek(entry.offset)
         if entry.file_size == entry.mem_size:
             data: bytes = self._stream.read(entry.file_size)
@@ -180,13 +181,21 @@ class Package:
         # Find which compression type was used using first 2 bytes.
         if raw_data[0] == 0x78:
             # Compression type is zlib.
-            pass
+            decomp: bytes = zlib.decompress(raw_data)
+            if len(decomp) == msize:
+                return decomp
+            else:
+                raise PackageError("Post-decompression data is not of expected length.")
         elif raw_data[1] == 0xFB:
             # Compression type is refpack.
             raise NotImplementedError("No implementation/support for RefPack compression type.")
         else:
             raise PackageError(f"Unrecognized compression type: {raw_data[:2].hex(" ")}")
 
+        return
+
+    def refpack_d(self, data):
+        # Decompresses resource data using EA's RefPack compression algorithm.
         return
 
     # ----- HELPER FUNCTIONS -----
@@ -197,7 +206,7 @@ class Package:
             raise PackageError("Unexpected EOF.")
         return int.from_bytes(data, "little")
 
-def main(): # I think this only has a couple xml files inside.
+def main(): # initial testing with a pretty simple mod
     with Package.open("samples/tyjokr_LessFrequentIdles.package") as p:
         index = p.read_index()
         for e in index:
