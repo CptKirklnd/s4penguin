@@ -1,3 +1,5 @@
+import refpack
+
 import struct
 import zlib
 
@@ -174,7 +176,6 @@ class Package:
     def decompress(self, fsize: int, msize: int) -> bytes:
         # Decompress fsize data from _stream's current index, to msize.
         raw_data: bytes = self._stream.read(fsize)
-
         if len(raw_data) != fsize:
             raise PackageError(f"File truncated! Got {len(raw_data)} bytes, expected {fsize}.")
 
@@ -192,10 +193,6 @@ class Package:
         else:
             raise PackageError(f"Unrecognized compression type: {raw_data[:2].hex(" ")}")
 
-        return
-
-    def refpack_d(self, data):
-        # Decompresses resource data using EA's RefPack compression algorithm.
         return
 
     # ----- HELPER FUNCTIONS -----
